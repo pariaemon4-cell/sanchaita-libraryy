@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1a1208">
+  <meta name="description" content="Sanchaita Library — The Archive of Bound Knowledge">
+  <title>Sanchaita Library</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ══════════════════════ LANDING SCREEN ══════════════════════ -->
+<div id="landing" class="landing-screen">
+  <div class="candle-left"></div>
+  <div class="candle-right"></div>
+  <div class="landing-content">
+    <div class="ornament top-ornament">⸻ ✦ ⸻</div>
+    <h1 class="landing-title">Sanchaita Library</h1>
+    <p class="landing-sub">The Archive of Bound Knowledge</p>
+    <div class="ornament bottom-ornament">⸻ ✦ ⸻</div>
+    <p class="landing-verse"><em>"Where ink meets parchment, memory becomes immortal."</em></p>
+    <div class="landing-buttons">
+      <button class="btn-parchment" onclick="enterAsGuest()">Browse the Stacks</button>
+      <button class="btn-gold" onclick="showLogin()">Admin Enter</button>
+    </div>
+  </div>
+  <div class="grain-overlay"></div>
+</div>
+
+<!-- ══════════════════════ LOGIN MODAL ══════════════════════ -->
+<div id="loginModal" class="modal-backdrop hidden">
+  <div class="modal-scroll">
+    <h2 class="modal-title">Admin Sanctum</h2>
+    <p class="modal-sub">Present your credentials to enter</p>
+    <input type="password" id="loginPass" class="ink-input" placeholder="Enter password..." onkeydown="if(event.key==='Enter')doLogin()">
+    <div id="loginError" class="error-msg hidden">⚠ The seal does not match. Try again.</div>
+    <div class="modal-actions">
+      <button class="btn-gold" onclick="doLogin()">Unlock</button>
+      <button class="btn-parchment" onclick="closeLogin()">Retreat</button>
+    </div>
+    <p class="hint-text">Default password: <code>sanchaita2025</code></p>
+  </div>
+</div>
+
+<!-- ══════════════════════ MAIN APP ══════════════════════ -->
+<div id="app" class="app hidden">
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-left">
+      <button class="icon-btn" onclick="toggleSidebar()" title="Menu">☰</button>
+      <div class="brand" onclick="goHome()">
+        <span class="brand-icon">⚜</span>
+        <span class="brand-name">Sanchaita</span>
+      </div>
+    </div>
+    <div class="search-center">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="text" id="searchInput" class="search-bar" placeholder="Search the scrolls…" oninput="onSearch()">
+        <button class="clear-search hidden" id="clearSearch" onclick="clearSearch()">✕</button>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="icon-btn" title="Grid View" onclick="setView('grid')" id="btnGrid">⊞</button>
+      <button class="icon-btn" title="List View" onclick="setView('list')" id="btnList">≡</button>
+      <button class="icon-btn active" title="Shelf View" onclick="setView('shelf')" id="btnShelf">📚</button>
+      <button class="icon-btn" title="Statistics" onclick="showDashboard()">📊</button>
+      <button class="icon-btn" title="Toggle Theme" onclick="toggleTheme()">🕯</button>
+      <span id="adminBadge" class="admin-badge hidden">Admin</span>
+      <button id="logoutBtn" class="btn-sm hidden" onclick="logout()">Exit</button>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <nav id="sidebar" class="sidebar collapsed">
+    <div class="sidebar-section">
+      <h3 class="sidebar-heading">Filter the Archive</h3>
+      <label class="filter-label">Genre</label>
+      <select id="filterGenre" class="filter-select" onchange="applyFilters()">
+        <option value="">All Genres</option>
+      </select>
+      <label class="filter-label">Language</label>
+      <select id="filterLang" class="filter-select" onchange="applyFilters()">
+        <option value="">All Languages</option>
+      </select>
+      <label class="filter-label">Format</label>
+      <select id="filterFormat" class="filter-select" onchange="applyFilters()">
+        <option value="">All Formats</option>
+      </select>
+      <label class="filter-label">Bookshelf</label>
+      <select id="filterShelf" class="filter-select" onchange="applyFilters()">
+        <option value="">All Shelves</option>
+      </select>
+      <button class="btn-sm mt-1" onclick="clearFilters()">Clear Filters</button>
+    </div>
+    <div class="sidebar-section" id="adminPanel">
+      <h3 class="sidebar-heading">Scribe's Tools</h3>
+      <button class="sidebar-btn" onclick="showAddBook()">+ Add New Tome</button>
+      <button class="sidebar-btn" onclick="exportCSV()">↓ Export CSV</button>
+      <button class="sidebar-btn" onclick="exportJSON()">↓ Backup JSON</button>
+      <button class="sidebar-btn" onclick="triggerImport()">↑ Import CSV</button>
+      <button class="sidebar-btn danger" onclick="confirmDeleteAll()">⚠ Purge All Records</button>
+      <input type="file" id="importFile" accept=".csv,.json" style="display:none" onchange="handleImport(this)">
+    </div>
+    <div class="sidebar-section">
+      <h3 class="sidebar-heading">Guest</h3>
+      <button class="sidebar-btn" onclick="showLogin()">Admin Login</button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main id="mainContent" class="main-content">
+    <div id="resultCount" class="result-count"></div>
+    <div id="bookContainer" class="shelf-view"></div>
+    <div id="emptyState" class="empty-state hidden">
+      <div class="empty-icon">📜</div>
+      <p>No tomes found in these stacks.</p>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="app-footer">
+    <span id="footerSync">⊙ Local storage active</span>
+    <span id="footerCount">0 tomes catalogued</span>
+    <span id="footerTheme">🕯 Dark Mode</span>
+  </footer>
+
+</div>
+
+<!-- ══════════════════════ BOOK DETAIL MODAL ══════════════════════ -->
+<div id="bookModal" class="modal-backdrop hidden" onclick="closeBookModal(event)">
+  <div class="book-modal-scroll" id="bookModalInner">
+    <button class="modal-close" onclick="closeBookModal()">✕</button>
+    <div class="book-modal-cover" id="modalCover"></div>
+    <div class="book-modal-body">
+      <div class="book-modal-genre" id="modalGenre"></div>
+      <h2 class="book-modal-title" id="modalTitle"></h2>
+      <p class="book-modal-author" id="modalAuthor"></p>
+      <div class="book-modal-meta" id="modalMeta"></div>
+      <div class="book-modal-tags" id="modalTags"></div>
+    </div>
+    <div class="book-modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════ ADD/EDIT BOOK MODAL ══════════════════════ -->
+<div id="editModal" class="modal-backdrop hidden" onclick="closeEditModal(event)">
+  <div class="modal-scroll wide-modal" onclick="event.stopPropagation()">
+    <h2 class="modal-title" id="editModalTitle">Inscribe a New Tome</h2>
+    <input type="hidden" id="editId">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Title *</label>
+        <input type="text" id="fTitle" class="ink-input" placeholder="Book title">
+      </div>
+      <div class="form-group">
+        <label>Author</label>
+        <input type="text" id="fAuthor" class="ink-input" placeholder="Author name">
+      </div>
+      <div class="form-group">
+        <label>Publisher</label>
+        <input type="text" id="fPublisher" class="ink-input" placeholder="Publisher">
+      </div>
+      <div class="form-group">
+        <label>Genre</label>
+        <input type="text" id="fGenre" class="ink-input" placeholder="Genre">
+      </div>
+      <div class="form-group">
+        <label>Language</label>
+        <input type="text" id="fLanguage" class="ink-input" placeholder="Language">
+      </div>
+      <div class="form-group">
+        <label>ISBN</label>
+        <input type="text" id="fISBN" class="ink-input" placeholder="ISBN number">
+      </div>
+      <div class="form-group">
+        <label>Format</label>
+        <select id="fFormat" class="ink-input">
+          <option>Hardcover</option>
+          <option>Paperback</option>
+          <option>PocketBook</option>
+          <option>PDF</option>
+          <option>eBook</option>
+          <option>Xerox</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Bookshelf</label>
+        <input type="text" id="fBookshelf" class="ink-input" placeholder="e.g. Q1, Q2">
+      </div>
+      <div class="form-group">
+        <label>Volume</label>
+        <input type="text" id="fVolume" class="ink-input" placeholder="Volume number">
+      </div>
+      <div class="form-group">
+        <label>Series</label>
+        <input type="text" id="fSeries" class="ink-input" placeholder="Series name">
+      </div>
+      <div class="form-group full-width">
+        <label>Tags / Notes</label>
+        <input type="text" id="fTags" class="ink-input" placeholder="tag1, tag2, note…">
+      </div>
+      <div class="form-group full-width">
+        <label>Cover Image</label>
+        <input type="file" id="fCover" accept="image/*" onchange="previewCover(this)">
+        <img id="coverPreview" class="cover-preview" src="" alt="">
+      </div>
+    </div>
+    <div class="form-error hidden" id="formError"></div>
+    <div class="modal-actions">
+      <button class="btn-gold" onclick="saveBook()">Inscribe</button>
+      <button class="btn-parchment" onclick="closeEditModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ DASHBOARD MODAL ══════════════════════ -->
+<div id="dashModal" class="modal-backdrop hidden" onclick="closeDash(event)">
+  <div class="dash-scroll" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeDash()">✕</button>
+    <h2 class="modal-title">The Chronicler's Report</h2>
+    <div class="stat-cards" id="statCards"></div>
+    <div class="charts-grid">
+      <div class="chart-box">
+        <h3>Genre Distribution</h3>
+        <canvas id="genreChart"></canvas>
+      </div>
+      <div class="chart-box">
+        <h3>Language Distribution</h3>
+        <canvas id="langChart"></canvas>
+      </div>
+      <div class="chart-box">
+        <h3>Format Distribution</h3>
+        <canvas id="formatChart"></canvas>
+      </div>
+      <div class="chart-box">
+        <h3>Bookshelf Distribution</h3>
+        <canvas id="shelfChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ CONFIRM MODAL ══════════════════════ -->
+<div id="confirmModal" class="modal-backdrop hidden">
+  <div class="modal-scroll">
+    <h2 class="modal-title">⚠ Irreversible Act</h2>
+    <p id="confirmMsg" class="modal-sub"></p>
+    <div class="modal-actions">
+      <button class="btn-danger" id="confirmOk">Proceed</button>
+      <button class="btn-parchment" onclick="closeConfirm()">Retreat</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="js/seeddata.js"></script>
+<script src="js/db.js"></script>
+<script src="js/app.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('service-worker.js');
+  }
+</script>
+</body>
+</html>
